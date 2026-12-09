@@ -1,7 +1,13 @@
 import requests
 
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlparse
+
+from urllib.parse import (
+    urljoin,
+    urlparse,
+    urldefrag
+)
+
 from collections import deque
 
 
@@ -11,63 +17,103 @@ def crawl_website(start_url, max_pages=10):
 
     queue = deque([start_url])
 
-    domain = urlparse(start_url).netloc
+    parsed_start = urlparse(start_url)
+
+    domain = parsed_start.netloc.lower()
+
+    session = requests.Session()
 
     while queue and len(visited) < max_pages:
 
         current_url = queue.popleft()
+
+        # Remove URL fragments
+
+        current_url = urldefrag(current_url)[0]
 
         if current_url in visited:
             continue
 
         try:
 
-            response = requests.get(
+            response = session.get(
                 current_url,
-                timeout=10
+                timeout=10,
+                allow_redirects=True
             )
 
-            visited.add(current_url)
+            # Check final URL after redirects
 
-            print("\nVisiting:", current_url)
+            final_url = urldefrag(response.url)[0]
+
+            parsed_final = urlparse(final_url)
+
+            # Do not crawl external redirect destinations
+
+            if parsed_final.netloc.lower() != domain:
+
+                continue
+
+            if final_url in visited:
+                continue
+
+            visited.add(final_url)
+
+            print("\nVisiting:", final_url)
 
             print("Status Code:", response.status_code)
 
-            # Parse HTML
+            content_type = response.headers.get(
+                "Content-Type", ""
+            )
+
+            # Process only HTML pages
+
+            if "text/html" not in content_type.lower():
+
+                continue
+
             soup = BeautifulSoup(
                 response.text,
                 "html.parser"
             )
 
-            # Extract all anchor tags
-            links = soup.find_all("a", href=True)
+            links = soup.find_all(
+                "a",
+                href=True
+            )
 
             for link in links:
 
                 href = link["href"]
 
-                # Convert relative URL to absolute URL
                 absolute_url = urljoin(
-                    current_url,
+                    final_url,
                     href
                 )
 
+                absolute_url = urldefrag(absolute_url)[0]
+
                 parsed_url = urlparse(absolute_url)
 
+                # Allow only HTTP and HTTPS
+
+                if parsed_url.scheme not in ["http", "https"]:
+                    continue
+
                 # Check internal links
-                if parsed_url.netloc == domain:
+
+                if parsed_url.netloc.lower() == domain:
 
                     if absolute_url not in visited:
 
                         queue.append(absolute_url)
 
-                else:
+        except requests.RequestException as error:
 
-                    print("External Link:", absolute_url)
+            print("Error:", error)
 
-        except requests.exceptions.RequestException as e:
-
-            print("Error:", e)
+    session.close()
 
     print("\n========== CRAWLING COMPLETED ==========")
 
@@ -76,11 +122,21 @@ def crawl_website(start_url, max_pages=10):
     print("\nDiscovered Pages:")
 
     for url in visited:
+
         print(url)
+
+    # Return discovered pages
+
+    return list(visited)
 
 
 if __name__ == "__main__":
 
-    url = input("Enter website URL: ")
+    url = input("Enter website URL: ").strip()
 
-    crawl_website(url, max_pages=10)
+    pages = crawl_website(
+        url,
+        max_pages=10
+    )
+
+    print("\nTotal Discovered Pages:", len(pages))

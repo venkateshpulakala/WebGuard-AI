@@ -1,86 +1,59 @@
 import requests
-
-from bs4 import BeautifulSoup
+import re
 from urllib.parse import urljoin, urlparse
 
 
-def discover_endpoints(url):
+def discover_endpoints(base_url):
 
     endpoints = set()
 
     try:
-
         response = requests.get(
-            url,
-            timeout=10
+            base_url,
+            timeout=10,
+            headers={
+                "User-Agent": "WebGuard-AI-Scanner/1.0"
+            }
         )
 
-        response.raise_for_status()
+        # Add the main URL
+        endpoints.add(base_url)
 
-        soup = BeautifulSoup(
+        # Extract URLs from HTML
+        urls = re.findall(
+            r'''(?:href|src|action)=["'](.*?)["']''',
             response.text,
-            "html.parser"
+            re.IGNORECASE
         )
 
-        # 1. Extract endpoints from links
+        for url in urls:
 
-        links = soup.find_all("a", href=True)
+            # Ignore empty and special URLs
+            if not url or url.startswith((
+                "#",
+                "javascript:",
+                "data:",
+                "mailto:",
+                "tel:"
+            )):
+                continue
 
-        for link in links:
+            # Convert relative URLs into absolute URLs
+            full_url = urljoin(base_url, url)
 
-            endpoint = urljoin(
-                url,
-                link["href"]
-            )
+            parsed_url = urlparse(full_url)
 
-            endpoints.add(endpoint)
+            # Allow only HTTP and HTTPS
+            if parsed_url.scheme not in ["http", "https"]:
+                continue
 
-        # 2. Extract endpoints from forms
+            # Ignore URLs without a hostname
+            if not parsed_url.netloc:
+                continue
 
-        forms = soup.find_all("form")
+            endpoints.add(full_url)
 
-        for form in forms:
+    except requests.RequestException as e:
+        print(f"Endpoint discovery error: {e}")
 
-            action = form.get("action")
-
-            if action:
-
-                endpoint = urljoin(url, action)
-
-                endpoints.add(endpoint)
-
-        # 3. Extract JavaScript file URLs
-
-        scripts = soup.find_all("script", src=True)
-
-        for script in scripts:
-
-            script_url = urljoin(
-                url,
-                script["src"]
-            )
-
-            endpoints.add(script_url)
-
-        return endpoints
-
-    except requests.exceptions.RequestException as e:
-
-        print("Error:", e)
-
-        return set()
-
-
-if __name__ == "__main__":
-
-    website = input("Enter website URL: ")
-
-    discovered = discover_endpoints(website)
-
-    print("\nDiscovered Endpoints:\n")
-
-    for endpoint in sorted(discovered):
-
-        print(endpoint)
-
-    print("\nTotal Endpoints:", len(discovered))
+    return sorted(list(endpoints))

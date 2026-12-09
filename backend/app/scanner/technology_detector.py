@@ -1,72 +1,106 @@
 import requests
+
 from bs4 import BeautifulSoup
 
 
-def detect_technologies(url):
+def detect_technologies(url, response=None):
 
     results = {}
 
     try:
 
-        response = requests.get(url, timeout=10)
+        # Reuse existing response
+
+        if response is None:
+
+            response = requests.get(
+                url,
+                timeout=10
+            )
 
         headers = response.headers
 
-        soup = BeautifulSoup(response.text, "html.parser")
+        soup = BeautifulSoup(
+            response.text,
+            "html.parser"
+        )
 
-        # 1. Detect server
+        # 1. Detect Web Server
+
         server = headers.get("Server")
 
         if server:
+
             results["Web Server"] = server
 
-        # 2. Detect backend information
+        # 2. Detect Backend Information
+
         powered_by = headers.get("X-Powered-By")
 
         if powered_by:
+
             results["Backend Technology"] = powered_by
 
-        # 3. Detect CMS using meta generator
+        # 3. Detect CMS using Meta Generator
+
         generator = soup.find(
             "meta",
             attrs={"name": "generator"}
         )
 
         if generator:
+
             results["CMS"] = generator.get("content")
 
-        # 4. Detect technologies from scripts
-        scripts = soup.find_all("script", src=True)
+        # 4. Detect Frontend Technologies
+
+        scripts = soup.find_all(
+            "script",
+            src=True
+        )
 
         script_sources = [
-            script.get("src") for script in scripts
+
+            script.get("src").lower()
+
+            for script in scripts
+
         ]
 
-        if any("react" in src.lower() for src in script_sources):
+        if any("react" in src for src in script_sources):
+
             results["Frontend"] = "Possible React"
 
-        elif any("vue" in src.lower() for src in script_sources):
+        elif any("vue" in src for src in script_sources):
+
             results["Frontend"] = "Possible Vue.js"
 
-        elif any("angular" in src.lower() for src in script_sources):
+        elif any("angular" in src for src in script_sources):
+
             results["Frontend"] = "Possible Angular"
 
-        # 5. Detect technologies from cookies
+        # 5. Detect Backend Technology using Cookies
+
         cookies = response.cookies
 
-        cookie_names = [cookie.name for cookie in cookies]
+        cookie_names = [
+            cookie.name
+            for cookie in cookies
+        ]
 
         if "PHPSESSID" in cookie_names:
+
             results["Backend Language"] = "Possible PHP"
 
         if "JSESSIONID" in cookie_names:
+
             results["Backend Technology"] = "Possible Java application"
 
         return results
 
-    except requests.exceptions.RequestException as e:
+    except requests.RequestException as error:
 
-        print("Request Error:", e)
+        print("Request Error:", error)
 
         return {}
 

@@ -2,146 +2,89 @@ def analyze_security_headers(response):
 
     headers = response.headers
 
-    results = {}
+    findings = []
 
-    # 1. Content Security Policy
+    # Security headers to check
+    security_headers = {
+        "Content-Security-Policy": {
+            "severity": "Medium",
+            "recommendation": "Configure a suitable Content-Security-Policy."
+        },
+        "Strict-Transport-Security": {
+            "severity": "Medium",
+            "recommendation": "Enable HTTP Strict Transport Security (HSTS) over HTTPS."
+        },
+        "X-Content-Type-Options": {
+            "severity": "Low",
+            "recommendation": "Set X-Content-Type-Options to nosniff."
+        },
+        "Referrer-Policy": {
+            "severity": "Low",
+            "recommendation": "Configure an appropriate Referrer-Policy."
+        },
+        "Permissions-Policy": {
+            "severity": "Low",
+            "recommendation": "Configure Permissions-Policy to restrict unnecessary browser features."
+        }
+    }
 
+    # Check missing headers
+    for header, details in security_headers.items():
+
+        if header not in headers:
+
+            findings.append({
+                "type": "Missing Security Header",
+                "header": header,
+                "severity": details["severity"],
+                "description": f"{header} header is missing.",
+                "recommendation": details["recommendation"]
+            })
+
+    # Check Content Security Policy
     csp = headers.get("Content-Security-Policy")
 
     if csp:
 
-        results["CSP"] = {
-            "status": "PRESENT",
-            "value": csp
-        }
+        csp_lower = csp.lower()
 
-    else:
+        unsafe_directives = []
 
-        results["CSP"] = {
-            "status": "MISSING"
-        }
+        if "unsafe-inline" in csp_lower:
+            unsafe_directives.append("'unsafe-inline'")
 
-    # 2. HSTS
+        if "unsafe-eval" in csp_lower:
+            unsafe_directives.append("'unsafe-eval'")
 
+        if unsafe_directives:
+
+            findings.append({
+                "type": "Weak Content Security Policy",
+                "header": "Content-Security-Policy",
+                "severity": "Medium",
+                "description": (
+                    "CSP contains potentially unsafe directives: "
+                    + ", ".join(unsafe_directives)
+                ),
+                "recommendation": (
+                    "Avoid unsafe-inline and unsafe-eval where possible. "
+                    "Use nonces or hashes for inline scripts."
+                )
+            })
+
+    # Check HSTS configuration
     hsts = headers.get("Strict-Transport-Security")
 
     if hsts:
 
-        results["HSTS"] = {
-            "status": "PRESENT",
-            "value": hsts
-        }
+        if "max-age=" not in hsts.lower():
 
-    else:
+            findings.append({
+                "type": "Weak HSTS Configuration",
+                "header": "Strict-Transport-Security",
+                "severity": "Low",
+                "description": "HSTS header does not specify max-age.",
+                "recommendation": "Configure an appropriate max-age value."
+            })
 
-        results["HSTS"] = {
-            "status": "MISSING"
-        }
-
-    # 3. X-Content-Type-Options
-
-    content_type = headers.get("X-Content-Type-Options")
-
-    if content_type and content_type.lower() == "nosniff":
-
-        results["X-Content-Type-Options"] = {
-            "status": "SECURE",
-            "value": content_type
-        }
-
-    else:
-
-        results["X-Content-Type-Options"] = {
-            "status": "MISSING OR MISCONFIGURED",
-            "value": content_type
-        }
-
-    # 4. X-Frame-Options
-
-    frame_options = headers.get("X-Frame-Options")
-
-    if frame_options:
-
-        results["X-Frame-Options"] = {
-            "status": "PRESENT",
-            "value": frame_options
-        }
-
-    else:
-
-        results["X-Frame-Options"] = {
-            "status": "MISSING"
-        }
-
-    # 5. Referrer-Policy
-
-    referrer = headers.get("Referrer-Policy")
-
-    if referrer:
-
-        results["Referrer-Policy"] = {
-            "status": "PRESENT",
-            "value": referrer
-        }
-
-    else:
-
-        results["Referrer-Policy"] = {
-            "status": "MISSING"
-        }
-
-    # 6. Permissions-Policy
-
-    permissions = headers.get("Permissions-Policy")
-
-    if permissions:
-
-        results["Permissions-Policy"] = {
-            "status": "PRESENT",
-            "value": permissions
-        }
-
-    else:
-
-        results["Permissions-Policy"] = {
-            "status": "MISSING"
-        }
-
-    return results
-
-
-def print_results(results):
-
-    print("\n========== SECURITY HEADER ANALYSIS ==========\n")
-
-    for header, information in results.items():
-
-        print("Header:", header)
-
-        for key, value in information.items():
-
-            print(f"{key}: {value}")
-
-        print("------------------------------------")
-
-
-if __name__ == "__main__":
-
-    import requests
-
-    url = input("Enter website URL: ")
-
-    try:
-
-        response = requests.get(
-            url,
-            timeout=10
-        )
-
-        results = analyze_security_headers(response)
-
-        print_results(results)
-
-    except requests.exceptions.RequestException as e:
-
-        print("Request Error:", e)
+    return findings
