@@ -1,4 +1,3 @@
-
 import requests
 
 from urllib.parse import urlparse
@@ -9,6 +8,10 @@ from app.analyzer.severity_analyzer import analyze_severity
 from app.analyzer.vulnerability_validator import validate_vulnerabilities
 from app.analyzer.false_positive_filter import filter_false_positives
 from app.analyzer.risk_analyzer import analyze_risk
+from app.analyzer.cve_analyzer import analyze_cves
+from app.analyzer.cve_prioritizer import prioritize_cves
+from app.analyzer.cve_correlator import correlate_cves
+from app.analyzer.threat_intelligence import enrich_threat_intelligence
 
 # Scanner modules
 from .clickjacking_detector import analyze_clickjacking
@@ -217,7 +220,48 @@ def run_scanner(url):
 
         report["technologies"] = technology_results
 
-    # 14. DNS analysis
+    # 14. CVE Analysis
+
+    cve_results = []
+
+    if technology_results:
+
+        # Keep only string-based technology information.
+        # Exclude nested version metadata.
+
+        cve_technologies = {
+            category: technology
+            for category, technology in technology_results.items()
+            if isinstance(technology, str)
+        }
+
+        cve_results = execute_scanner(
+            "cve_analysis",
+            analyze_cves,
+            cve_technologies
+        )
+
+    report["cve_findings"] = (
+        cve_results if cve_results is not None else []
+    )
+
+
+    report["correlated_cve_findings"] = correlate_cves(
+        report["cve_findings"],
+        technology_results
+    )
+
+
+    report["prioritized_cve_findings"] = prioritize_cves(
+        report["cve_findings"]
+    )
+
+    report["threat_intelligence"] = enrich_threat_intelligence(
+        report["cve_findings"]
+    )
+
+
+    # 15. DNS analysis
 
     domain = urlparse(response.url).hostname
 
@@ -231,7 +275,7 @@ def run_scanner(url):
 
         report["dns_information"] = dns_results
 
-    # 15. HTML analysis
+    # 16. HTML analysis
 
     html_results = execute_scanner(
         "html_analysis",
@@ -243,7 +287,7 @@ def run_scanner(url):
 
         report["html_information"] = html_results
 
-    # 16. Endpoint discovery
+    # 17. Endpoint discovery
 
     endpoint_results = execute_scanner(
         "endpoint_discovery",
@@ -255,7 +299,7 @@ def run_scanner(url):
 
         report["endpoints"] = sorted(endpoint_results)
 
-    # 17. Website crawling
+    # 18. Website crawling
 
     crawling_results = execute_scanner(
         "website_crawling",
@@ -268,23 +312,23 @@ def run_scanner(url):
 
         report["discovered_pages"] = crawling_results
 
-    # 18. Centralized severity analysis
+    # 19. Centralized severity analysis
 
     findings = analyze_severity(findings)
 
-    # 19. Vulnerability validation
+    # 20. Vulnerability validation
 
     findings = validate_vulnerabilities(findings)
 
-    # 20. False positive analysis
+    # 21. False positive analysis
 
     findings = filter_false_positives(findings)
 
-    # 21. Store final vulnerabilities
+    # 22. Store final vulnerabilities
 
     report["vulnerabilities"] = findings
 
-    # 22. Calculate severity counts
+    # 23. Calculate severity counts
 
     report["summary"] = {
 
@@ -317,10 +361,11 @@ def run_scanner(url):
 
     }
 
-    # Risk assessment
+    # 24. Risk assessment
+
     report["risk_assessment"] = analyze_risk(findings)
 
-    # 23. Complete scan
+    # 25. Complete scan
 
     report["scan_information"]["status"] = "Completed"
 
@@ -328,11 +373,11 @@ def run_scanner(url):
         datetime.now(timezone.utc).isoformat()
     )
 
-    # 24. Save report
+    # 26. Save report
 
     save_scan_report(report)
 
-    # 25. Display summary
+    # 27. Display summary
 
     print("\n========== SCAN COMPLETED ==========\n")
 
@@ -352,6 +397,8 @@ def run_scanner(url):
     print("Low:", report["summary"]["low"])
 
     print("Info:", report["summary"]["info"])
+
+    print("Potential CVE Matches:", len(report["cve_findings"]))
 
     print("Scanner Errors:", len(report["scanner_errors"]))
 
