@@ -1,0 +1,3 @@
+source_report,status_code,response_size,redirect_count,endpoint_count,page_count,form_count,script_count,security_header_count,vulnerability_count
+scan_report_20261212_045605_047818.json,200,0,0,1,1,1,0,4,27
+scan_report_20261212_050431_391333.json,200,0,0,445,10,0,2,1,11

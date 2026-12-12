@@ -12,6 +12,7 @@ from app.analyzer.cve_analyzer import analyze_cves
 from app.analyzer.cve_prioritizer import prioritize_cves
 from app.analyzer.cve_correlator import correlate_cves
 from app.analyzer.threat_intelligence import enrich_threat_intelligence
+from app.ai.ai_integration import integrate_ai_models
 
 # Scanner modules
 from .clickjacking_detector import analyze_clickjacking
@@ -327,6 +328,8 @@ def run_scanner(url):
     # 22. Store final vulnerabilities
 
     report["vulnerabilities"] = findings
+
+    report["ai_analysis"] = integrate_ai_models(report)
 
     # 23. Calculate severity counts
 
