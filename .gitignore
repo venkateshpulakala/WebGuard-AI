@@ -1,34 +1,76 @@
-# Python virtual environment
+# ==========================================
+# Python Virtual Environments
+# ==========================================
 venv/
 .venv/
+env/
 
-# Python cache
+# ==========================================
+# Python Cache Files
+# ==========================================
 __pycache__/
 *.py[cod]
+*$py.class
 
-# Environment variables and secrets
+# ==========================================
+# Environment Variables and Secrets
+# ==========================================
 .env
 .env.*
 !.env.example
 
-# IDE
+# ==========================================
+# IDE Files
+# ==========================================
 .vscode/
 .idea/
 
-# Operating system
+# ==========================================
+# Operating System Files
+# ==========================================
 .DS_Store
 Thumbs.db
 
+# ==========================================
 # Logs
+# ==========================================
 *.log
 
-# Testing
+# ==========================================
+# Testing and Coverage
+# ==========================================
 .pytest_cache/
 .coverage
+htmlcov/
 
-
-# Scan reports
+# ==========================================
+# Generated Scan Reports
+# ==========================================
 backend/reports/
+backend/app/scanner/reports/*
+!backend/app/scanner/reports/.gitkeep
 
-# Model files
+# ==========================================
+# Generated Databases
+# ==========================================
+*.db
+*.sqlite3
+
+# ==========================================
+# Machine Learning Model Weights
+# ==========================================
 *.safetensors
+*.pth
+*.pt
+
+# ==========================================
+# Temporary Files
+# ==========================================
+*.tmp
+*.bak
+
+# ==========================================
+# Build Files
+# ==========================================
+build/
+dist/

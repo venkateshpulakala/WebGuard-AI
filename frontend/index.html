@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WebGuard AI</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            WebGuard<span>AI</span>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="nav-link active" data-page="dashboard">
+                ◈ Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-page="scan">
+                ⌕ New Scan
+            </a>
+
+            <a href="#" class="nav-link" data-page="history">
+                ◷ Scan History
+            </a>
+
+            <a href="#" class="nav-link" data-page="reports">
+                ▤ Reports
+            </a>
+
+            <a href="#" class="nav-link" data-page="settings">
+                ⚙ Settings
+            </a>
+
+        </nav>
+
+        <div class="menu-title">SECURITY</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="nav-link" data-page="vulnerabilities">
+                ◉ Vulnerabilities
+            </a>
+
+            <a href="#" class="nav-link" data-page="ai">
+                ⬡ AI Analysis
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <h3>WebGuard AI</h3>
+            <p>Protect your websites with intelligent security analysis.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+        <header class="navbar">
+
+            <div class="breadcrumb">
+                Dashboard / Overview
+            </div>
+
+            <div class="profile">
+                <span>●</span> Admin
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD PAGE -->
+        <section class="content page-section"
+                 id="dashboard"
+                 data-title="Dashboard">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Security Overview</h1>
+                    <p>Monitor your website security and vulnerability status.</p>
+                </div>
+
+                <button class="scan-button">+ New Scan</button>
+
+            </div>
+
+
+            <!-- TOP GRID -->
+            <div class="top-grid">
+
+                <!-- SECURITY SCORE -->
+                <div class="card security-card">
+
+                    <h3>Security Assessment</h3>
+
+                    <p class="card-subtitle">Overall security score</p>
+
+                    <div class="score-circle">
+                        <div>
+                            <h1>--</h1>
+                            <span>Not Available</span>
+                        </div>
+                    </div>
+
+                    <p class="score-description">
+                        Run a website scan to calculate your security score.
+                    </p>
+
+                </div>
+
+
+                <!-- SCAN ACTIVITY -->
+                <div class="card activity-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <h3>Scan Activity</h3>
+                            <p class="card-subtitle">Website scanning overview</p>
+                        </div>
+
+                        <span class="period">Last 6 months</span>
+
+                    </div>
+
+                    <div class="chart-placeholder">
+                        <canvas id="scanActivityChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTTOM GRID -->
+            <div class="bottom-grid">
+
+                <!-- VULNERABILITY TYPES -->
+                <div class="card">
+
+                    <h3>Vulnerability Types</h3>
+
+                    <p class="card-subtitle">Detected security weaknesses</p>
+
+                    <div class="chart-placeholder small-chart">
+                        <canvas id="vulnerabilityChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- SEVERITY DISTRIBUTION -->
+                <div class="card">
+
+                    <h3>Severity Distribution</h3>
+
+                    <p class="card-subtitle">Security risk classification</p>
+
+                    <div class="chart-placeholder small-chart">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- SCAN STATISTICS -->
+                <div class="card">
+
+                    <h3>Scan Statistics</h3>
+
+                    <p class="card-subtitle">Overall scanning activity</p>
+
+                    <div class="mini-stat">
+                        <span>Total Scans</span>
+                        <strong id="totalScans">0</strong>
+                    </div>
+
+                    <div class="mini-stat">
+                        <span>Completed</span>
+                        <strong id="completedScans">0</strong>
+                    </div>
+
+                    <div class="mini-stat">
+                        <span>Failed</span>
+                        <strong id="failedScans">0</strong>
+                    </div>
+
+                    <div class="mini-stat">
+                        <span>Running</span>
+                        <strong id="runningScans">0</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT SCANS -->
+            <div class="card recent-scans">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Recent Scans</h3>
+                        <p class="card-subtitle">Latest website security assessments</p>
+                    </div>
+
+                    <a href="#" id="viewAllScans">View All →</a>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Website</th>
+                                <th>Scan ID</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentScansTableBody">
+                            <tr>
+                                <td colspan="5">Loading recent scans...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NEW SCAN PAGE -->
+        <section class="content page-section hidden"
+                 id="scan"
+                 data-title="New Scan">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Website Security Scanner</h1>
+
+                    <p>
+                        Analyze your website for security vulnerabilities
+                        using WebGuard AI.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- SCAN FORM -->
+            <div class="card scan-container">
+
+                <div class="scan-icon">
+                    ⛨
+                </div>
+
+                <h2>Start a Security Scan</h2>
+
+                <p class="card-subtitle">
+                    Enter the website URL you want to analyze.
+                </p>
+
+
+                <form id="scanForm">
+
+                    <label for="websiteUrl">
+                        Website URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="websiteUrl"
+                        class="page-input"
+                        placeholder="https://example.com"
+                        required
+                    >
+
+                    <p id="urlError" class="error-message"></p>
+
+                    <button type="submit"
+                            class="scan-button"
+                            id="startScanBtn">
+
+                        Start Security Scan →
+
+                    </button>
+
+                </form>
+
+
+                <!-- SCAN RESULT -->
+                <div id="scanResult" class="scan-result hidden">
+
+                    <h3>Scan Information</h3>
+
+                    <div class="result-item">
+                        <span>Scan ID</span>
+                        <strong id="scanId"></strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Website</span>
+                        <strong id="scannedUrl"></strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Status</span>
+                        <strong id="scanStatus">Running</strong>
+                    </div>
+
+
+                    <!-- LOADING ANIMATION -->
+                    <div id="scanLoader">
+
+                        <div class="progress-track">
+                            <div class="progress-bar"></div>
+                        </div>
+
+                        <p>WebGuard AI is analyzing your website...</p>
+
+                    </div>
+
+
+                    <!-- FINAL MESSAGE -->
+                    <div id="scanMessage"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SCAN REPORT -->
+            <div id="scanReport" class="scan-report hidden">
+
+                <h2>Scan Report</h2>
+
+                <!-- REPORT HEADER -->
+                <div class="report-header">
+
+                    <div>
+                        <p>Target Website</p>
+                        <h3 id="reportUrl">-</h3>
+                    </div>
+
+                    <div>
+                        <p>Risk Level</p>
+                        <h3 id="riskLevel">-</h3>
+                    </div>
+
+                    <div>
+                        <p>Risk Score</p>
+                        <h3 id="riskScore">-</h3>
+                    </div>
+
+                </div>
+
+
+                <!-- VULNERABILITY SUMMARY -->
+                <div class="summary-cards">
+
+                    <div class="summary-card">
+                        <h3>Total</h3>
+                        <p id="totalVulnerabilities">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Critical</h3>
+                        <p id="criticalCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>High</h3>
+                        <p id="highCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Medium</h3>
+                        <p id="mediumCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Low</h3>
+                        <p id="lowCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Info</h3>
+                        <p id="infoCount">0</p>
+                    </div>
+
+                </div>
+
+
+                <!-- VULNERABILITY TABLE -->
+                <h3>Detected Vulnerabilities</h3>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Validation</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="vulnerabilityTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION CARDS -->
+            <div class="scan-info-grid">
+
+                <div class="card">
+
+                    <h3>Security Headers</h3>
+
+                    <p class="card-subtitle">
+                        Analyze HTTP security headers and configurations.
+                    </p>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>SSL/TLS Analysis</h3>
+
+                    <p class="card-subtitle">
+                        Examine SSL certificate and HTTPS configuration.
+                    </p>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Vulnerability Detection</h3>
+
+                    <p class="card-subtitle">
+                        Identify potential website security weaknesses.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- DISCLAIMER -->
+            <div class="scan-disclaimer">
+
+                <strong>Important:</strong>
+
+                Only scan websites that you own or have
+                explicit authorization to test.
+
+            </div>
+
+        </section>
+
+
+        <!-- SCAN HISTORY PAGE -->
+        <section class="content page-section hidden"
+                 id="history"
+                 data-title="Scan History">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Scan History</h1>
+
+                    <p class="card-subtitle">
+                        View and manage your previous website security scans.
+                    </p>
+                </div>
+
+                <button class="scan-button" id="refreshHistoryBtn">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+
+            <!-- HISTORY TABLE -->
+            <div class="card recent-scans">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Previous Scans</h3>
+
+                        <p class="card-subtitle">
+                            Scan records retrieved from WebGuard AI database.
+                        </p>
+                    </div>
+
+                    <span id="historyTotal">
+                        Scan History
+                    </span>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Website</th>
+                                <th>Scan ID</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                                <th>Completed At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyTableBody">
+
+                            <tr>
+                                <td colspan="6">
+                                    Loading scan history...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- HISTORY MESSAGE -->
+                <p id="historyMessage" class="card-subtitle"></p>
+
+
+                <!-- PAGINATION -->
+                <div class="history-pagination">
+
+                    <button id="previousHistoryBtn" disabled>
+                        ← Previous
+                    </button>
+
+                    <span id="historyPageInfo">
+                        Page 1
+                    </span>
+
+                    <button id="nextHistoryBtn">
+                        Next →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- REPORTS PAGE -->
+        <section class="content page-section hidden"
+                 id="reports"
+                 data-title="Reports">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Security Reports</h1>
+                    <p class="card-subtitle">
+                        View detailed results from your previous security scans.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- EMPTY STATE -->
+            <div id="reportEmptyState" class="card">
+
+                <h3>No Report Selected</h3>
+
+                <p class="card-subtitle">
+                    Open Scan History and click View Report to see the
+                    detailed security analysis of a website.
+                </p>
+
+            </div>
+
+
+            <!-- REPORT CONTENT -->
+            <div id="historyReport" class="scan-report hidden">
+
+                <h2>Security Assessment Report</h2>
+
+                <div class="report-header">
+
+                    <div>
+                        <p>Target Website</p>
+                        <h3 id="historyReportUrl">-</h3>
+                    </div>
+
+                    <div>
+                        <p>Risk Level</p>
+                        <h3 id="historyRiskLevel">-</h3>
+                    </div>
+
+                    <div>
+                        <p>Risk Score</p>
+                        <h3 id="historyRiskScore">-</h3>
+                    </div>
+
+                </div>
+
+
+                <!-- SUMMARY -->
+                <div class="summary-cards">
+
+                    <div class="summary-card">
+                        <h3>Total</h3>
+                        <p id="historyTotalVulnerabilities">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Critical</h3>
+                        <p id="historyCriticalCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>High</h3>
+                        <p id="historyHighCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Medium</h3>
+                        <p id="historyMediumCount">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Low</h3>
+                        <p id="historyLowCount">0</p>
+                    </div>
+
+                </div>
+
+
+                <!-- VULNERABILITY DETAILS -->
+                <h3>Detected Vulnerabilities</h3>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Validation</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyVulnerabilityTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SETTINGS PAGE -->
+        <section class="content page-section hidden"
+                 id="settings"
+                 data-title="Settings">
+
+            <h1>Settings</h1>
+
+            <div class="card">
+                Application settings will appear here.
+            </div>
+
+        </section>
+
+
+        <!-- VULNERABILITIES PAGE -->
+        <section class="content page-section hidden"
+                 id="vulnerabilities"
+                 data-title="Vulnerabilities">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Vulnerability Analysis</h1>
+
+                    <p class="card-subtitle">
+                        Explore vulnerabilities detected across your website scans.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- VULNERABILITY SUMMARY CARDS -->
+            <div class="summary-cards">
+
+                <div class="summary-card">
+                    <h3>Total Findings</h3>
+                    <p id="allTotalCount">0</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Critical</h3>
+                    <p id="allCriticalCount">0</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>High</h3>
+                    <p id="allHighCount">0</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Medium</h3>
+                    <p id="allMediumCount">0</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Low</h3>
+                    <p id="allLowCount">0</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Info</h3>
+                    <p id="allInfoCount">0</p>
+                </div>
+
+            </div>
+
+
+            <!-- FILTERS AND VULNERABILITY TABLE -->
+            <div class="card">
+
+                <div class="page-heading">
+
+                    <h3>Detected Vulnerabilities</h3>
+
+                    <select id="severityFilter" class="page-input">
+                        <option value="all">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="info">Info</option>
+                    </select>
+
+                </div>
+
+
+                <!-- SEARCH -->
+                <input
+                    type="text"
+                    id="vulnerabilitySearch"
+                    class="page-input"
+                    placeholder="Search vulnerabilities..."
+                >
+
+
+                <!-- VULNERABILITY TABLE -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Website</th>
+                                <th>Finding</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Scan Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="allVulnerabilitiesTableBody">
+
+                            <tr>
+                                <td colspan="5">Loading vulnerabilities...</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI ANALYSIS PAGE -->
+        <section class="content page-section hidden"
+                 id="ai"
+                 data-title="AI Analysis">
+
+            <h1>AI Security Analysis</h1>
+
+            <div class="card">
+                AI-powered security analysis will appear here.
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<!-- Chart.js must load before dashboard.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/history.js"></script>
+<script src="js/vulnerabilities.js"></script>
+
+</body>
+</html>
